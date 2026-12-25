@@ -8,3 +8,4 @@ node_modules
 /playground/test-results
 /playwright-report
 /test-results
+/.verify-reports

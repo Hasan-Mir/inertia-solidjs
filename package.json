@@ -70,8 +70,8 @@
     "clean": "node -e \"for (const d of ['types', 'dist']) require('node:fs').rmSync(d, { recursive: true, force: true })\"",
     "dev": "pnpm dlx concurrently -c \"#ffcf00,#3178c6\" \"pnpm dev:build\" \"pnpm dev:types\" --names build,types",
     "dev:build": "node build.js --watch",
-    "dev:types": "tsc --watch --preserveWatchOutput",
     "dev:test-app": "pnpm dlx concurrently -c \"#c4b5fd,#ffa800\" \"pnpm --dir e2e/app serve:watch\" \"pnpm --dir test-app dev\" --names=server,vite",
+    "dev:types": "tsc --watch --preserveWatchOutput",
     "es2022-check": "pnpm build:with-deps && es-check es2022 \"dist/index.js\" \"dist/echo.js\" --checkFeatures --module --noCache --verbose",
     "format": "oxfmt",
     "format:check": "oxfmt --check src tests test-app playground",
@@ -79,13 +79,15 @@
     "playground": "cd playground && ./init.sh && composer run dev",
     "prepublishOnly": "pnpm run build",
     "test": "vitest run",
+    "test:e2e": "node playwright.js",
+    "test:e2e:ssr": "node playwright.js --ssr",
     "test:unit": "vitest run --project client",
     "test:unit:ssr": "vitest run --project ssr",
     "test:watch": "vitest",
-    "test:e2e": "node playwright.js",
-    "test:e2e:ssr": "node playwright.js --ssr",
     "type-check": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
-    "type-check:all": "pnpm type-check && pnpm --filter inertia-solidjs-test-app type-check && pnpm --filter inertia-solidjs-playground exec tsc --noEmit"
+    "type-check:all": "pnpm type-check && pnpm --filter inertia-solidjs-test-app type-check && pnpm --filter inertia-solidjs-playground exec tsc --noEmit",
+    "verify": "node verify.mjs",
+    "verify:fast": "node verify.mjs --fast"
   },
   "dependencies": {
     "@inertiajs/core": "^3.12.0",
