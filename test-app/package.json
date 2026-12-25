@@ -6,7 +6,7 @@
     "build": "vite build .",
     "build:ssr": "vite build --ssr ssr.tsx --outDir dist",
     "build:ssr-auto": "vite build --config vite.config.ssr-auto.ts --ssr ssr-auto.tsx --outDir dist",
-    "dev": "nodemon --watch . --watch ../dist --ext js,tsx,html,json --ignore dist/ --exec 'vite build .'",
+    "dev": "nodemon --watch . --watch ../dist --ext js,tsx,html,json --ignore dist/ --exec \"vite build .\"",
     "lint": "oxlint .",
     "type-check": "tsc --noEmit"
   },

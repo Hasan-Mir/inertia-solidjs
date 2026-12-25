@@ -3,3 +3,5 @@
 playground/** linguist-vendored
 
 * text=auto
+*.sh text eol=lf
+playground/artisan text eol=lf

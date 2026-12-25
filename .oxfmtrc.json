@@ -7,7 +7,6 @@
   "trailingComma": "all",
   "sortTailwindcss": {},
   "sortImports": { "newlinesBetween": false },
-  "svelte": {},
   "endOfLine": "lf",
   "sortPackageJson": false,
   "ignorePatterns": ["pnpm-lock.yaml", "*.lock", "*.md"],

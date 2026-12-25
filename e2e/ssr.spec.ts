@@ -3,7 +3,7 @@ import { consoleMessages, pageLoads } from './support'
 
 const SSR_SERVER_PORT = 13714
 const SSR_AUTO_PORTS: Record<string, number> = { vue3: 13718, react: 13719, svelte: 13720, solid: 13722 }
-const SSR_AUTO_SERVER_PORT = SSR_AUTO_PORTS[process.env.PACKAGE || 'vue3']
+const SSR_AUTO_SERVER_PORT = SSR_AUTO_PORTS[process.env.PACKAGE || 'solid']
 
 test.describe('SSR', () => {
   test.describe('initial page load', () => {

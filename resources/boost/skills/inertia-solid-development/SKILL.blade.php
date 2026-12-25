@@ -26,6 +26,24 @@ Use `search-docs` for detailed Inertia v3 SolidJS patterns and documentation.
 
 ## Basic Usage
 
+### Vite Configuration
+
+Upstream `@inertiajs/vite` only bundles built-in configs for Vue, React, and Svelte. Register `inertiaSolid` from `inertia-solidjs/vite` so page shorthand resolution (`pages: './Pages'`) and automatic SSR bootstrapping work:
+
+@boostsnippet("Vite Config for Inertia SolidJS", "ts")
+import inertia from '@inertiajs/vite'
+import solid from '@solidjs/vite-plugin'
+import inertiaSolid from 'inertia-solidjs/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+    plugins: [
+        inertia({ frameworks: inertiaSolid }),
+        solid({ ssr: true }),
+    ],
+})
+@endboostsnippet
+
 ### Page Components Location
 
 SolidJS page components should be placed in the `{{ $assist->inertia()->pagesDirectory() }}` directory.

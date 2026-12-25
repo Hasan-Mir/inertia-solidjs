@@ -181,6 +181,7 @@ Keep these Solid 2.0 idioms in mind when building Inertia pages:
 5. **Use Inertia's `<Head>`, not `@solidjs/meta` or `useHead()`.** Inertia SSR and client-side head reconciliation only track `inertia-solidjs`'s `<Head>` component.
 6. **Use Inertia's pending & optimistic APIs.** Solid's `isPending()`, `action()`, and `createOptimistic()` do not track Inertia visits; use `form.processing`, router events, and `router.optimistic()` / `form.optimistic()` / `<Form optimistic={...}>`.
 7. **Prefer JSX fallbacks and explicit slot parameters.** Solid compiles JSX props as lazy getters, so prefer `fallback={<Loading />}` over `fallback={() => <Loading />}` on `<Deferred>`, `<WhenVisible>`, and `<WhenMounted>`. For render-prop slots (`<Form>`, `<Deferred>`, `<WhenVisible>`, `<InfiniteScroll>`), prefer an explicit parameter (`(slot) => ...`) over rest or default parameters so your callbacks stay aligned with Solid 2.0's arity contract (`fn.length > 0`).
+8. **Arrow-function persistent layouts using `merge`/`omit`.** A bare 1-arg arrow-function layout (`Page.layout = MyLayout`) receives a dual callable/props proxy. If the layout passes `props` into Solid 2.0's `merge(..., props)` or `omit(props, ...)`, wrap it in an array (`Page.layout = [MyLayout]`) or declare it with `function` so it receives a plain-object props proxy.
 
 ---
 
@@ -445,7 +446,7 @@ import { useProp } from 'inertia-solidjs'
 export default function Order() {
   const order = useProp<{ status: string }>('order')
 
-  return <div class={{ 'opacity-50': order.loading }}>{order.value.status}</div>
+  return <div class={{ 'opacity-50': order.loading }}>{order.value?.status}</div>
 }
 ```
 
