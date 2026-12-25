@@ -149,7 +149,7 @@ test.describe('SSR useProp', () => {
     })
 
     try {
-      await page.goto('/ssr/use-prop')
+      await page.goto('/ssr/use-prop', { waitUntil: 'domcontentloaded' })
 
       await expect(page.locator('#orders')).toHaveText('orders: none, loading: true')
 
