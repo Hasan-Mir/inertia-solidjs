@@ -122,11 +122,5 @@
     "solid-js": "^2.0.5",
     "typescript": "^6.0.3",
     "vitest": "^4.0.18"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "^4.59.0"
-  },
-  "engines": {
-    "pnpm": ">=11.1.1"
   }
 }
