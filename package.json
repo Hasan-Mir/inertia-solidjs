@@ -82,8 +82,8 @@
     "test:unit": "vitest run --project client",
     "test:unit:ssr": "vitest run --project ssr",
     "test:watch": "vitest",
-    "test:e2e": "PACKAGE=solid node playwright.js",
-    "test:e2e:ssr": "PACKAGE=solid SSR=true node playwright.js",
+    "test:e2e": "node playwright.js",
+    "test:e2e:ssr": "node playwright.js --ssr",
     "type-check": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
     "type-check:all": "pnpm type-check && pnpm --filter inertia-solidjs-test-app type-check && pnpm --filter inertia-solidjs-playground exec tsc --noEmit"
   },

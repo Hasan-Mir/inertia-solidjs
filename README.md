@@ -8,21 +8,21 @@ A community [SolidJS 2.0](https://www.solidjs.com/) adapter for [Inertia.js v3](
 
 ## Table of Contents
 
-- [Installation](#installation)
-- [Vite Setup](#vite-setup)
-- [TypeScript Setup](#typescript-setup)
-- [Initialize the Inertia App](#initialize-the-inertia-app)
-- [SolidJS 2.0 Reactivity Rules](#solidjs-20-reactivity-rules)
-- [Pages & Layouts](#pages--layouts)
-- [Title & Meta (`<Head>`)](#title--meta-head)
-- [Navigation (`<Link>` & `router`)](#navigation-link--router)
-- [Forms (`<Form>` & `useForm`)](#forms-form--useform)
-- [HTTP Requests (`useHttp`)](#http-requests-usehttp)
-- [Data & Props](#data--props)
-- [Live Props & Laravel Echo](#live-props--laravel-echo)
-- [Server-Side Rendering (SSR)](#server-side-rendering-ssr)
-- [AI Guidelines (Laravel Boost)](#ai-guidelines-laravel-boost)
-- [Development, Testing & Playground](#development-testing--playground)
+- 📦 [Installation](#installation)
+- ⚡ [Vite Setup](#vite-setup)
+- 🔷 [TypeScript Setup](#typescript-setup)
+- 🚀 [Initialize the Inertia App](#initialize-the-inertia-app)
+- 🧭 [SolidJS 2.0 Reactivity Rules](#solidjs-20-reactivity-rules)
+- 🧩 [Pages & Layouts](#pages--layouts)
+- 🏷️ [Title & Meta (`<Head>`)](#title--meta-head)
+- 🔗 [Navigation (`<Link>` & `router`)](#navigation-link--router)
+- 📝 [Forms (`<Form>` & `useForm`)](#forms-form--useform)
+- 🌐 [HTTP Requests (`useHttp`)](#http-requests-usehttp)
+- 📊 [Data & Props](#data--props)
+- 📡 [Live Props & Laravel Echo](#live-props--laravel-echo)
+- 🖥️ [Server-Side Rendering (SSR)](#server-side-rendering-ssr)
+- 🤖 [AI Guidelines (Laravel Boost)](#ai-guidelines-laravel-boost)
+- 🧪 [Development, Testing & Playground](#development-testing--playground)
 
 ---
 
@@ -76,6 +76,9 @@ Registering `inertiaSolid` enables:
 
 - **Zero-config page resolution** (`pages: './Pages'` shorthand or automatic `./Pages/**/*.{tsx,jsx}` discovery)
 - **Automatic SSR dev server & production SSR bundling** using `inertia-solidjs/server` and `renderToString` from `@solidjs/web`
+
+> [!TIP]
+> Passing `frameworks: inertiaSolid` lets `@inertiajs/vite` handle both client page discovery and SSR bundling automatically, so you rarely need a manual `ssr.tsx` entrypoint.
 
 ## TypeScript Setup
 
@@ -138,6 +141,9 @@ createInertiaApp({
 })
 ```
 
+> [!TIP]
+> `createInertiaApp` supports the same configuration options as the official Inertia v3 adapters (`progress`, `defaults`, `title`, `layout`, `withApp`). See the [Inertia Client-Side Setup docs](https://inertiajs.com/client-side-setup) for all available options.
+
 ### Manual Setup (Without `@inertiajs/vite`)
 
 ```tsx
@@ -162,6 +168,9 @@ createInertiaApp({
 ---
 
 ## SolidJS 2.0 Reactivity Rules
+
+> [!WARNING]
+> **Coming from React?** Avoid destructuring reactive objects (`props`, `usePage()`, `useForm()`, `useHttp()`, or slot props) at the top of a component — doing so reads values once and silently breaks Solid's fine-grained reactivity.
 
 Keep these Solid 2.0 idioms in mind when building Inertia pages:
 
@@ -367,6 +376,9 @@ form.setData((draft) => {
   draft.email = 'jane@example.com'
 })
 ```
+
+> [!TIP]
+> Always use a block body `{ ... }` when mutating `draft` in place. Returning a value from the callback replaces the form data object instead.
 
 ---
 
@@ -578,16 +590,18 @@ Inertia SSR requires **Node.js 22+**.
 
 ### Automatic SSR (Recommended)
 
-When `inertia({ frameworks: inertiaSolid })` and `solid({ ssr: true })` are configured in `vite.config.ts`, update your build script:
+When `inertia({ frameworks: inertiaSolid })` and `solid({ ssr: true })` are configured in `vite.config.ts`, update the `build` script in `package.json` to emit both client and SSR bundles:
 
-```json
-{
+```diff
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr"
+-   "build": "vite build"
++   "build": "vite build && vite build --ssr"
   }
-}
 ```
+
+> [!TIP]
+> For deployment, server startup (`php artisan inertia:start-ssr`), and production caching, see the [Inertia Server-Side Rendering docs](https://inertiajs.com/server-side-rendering).
 
 ### Manual SSR Entrypoint
 

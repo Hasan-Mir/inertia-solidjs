@@ -42,7 +42,7 @@ const projects = [
 const buildCommand = 'pnpm --filter inertia-solidjs-test-app build'
 const buildSSRCommand = 'pnpm --filter inertia-solidjs-test-app build:ssr'
 const buildSSRAutoCommand = 'pnpm --filter inertia-solidjs-test-app build:ssr-auto'
-const serveCommand = 'cd e2e/app && PACKAGE=solid pnpm serve'
+const serveCommand = 'pnpm --dir e2e/app serve'
 
 const webServerConfig = ssrEnabled
   ? [
