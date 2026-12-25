@@ -1,0 +1,132 @@
+{
+  "name": "inertia-solidjs",
+  "version": "3.0.0",
+  "license": "MIT",
+  "description": "The SolidJS 2.0 adapter for Inertia.js v3",
+  "author": {
+    "name": "SeyMi",
+    "url": "https://github.com/hasan-mir"
+  },
+  "homepage": "https://github.com/hasan-mir/inertia-solidjs#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hasan-mir/inertia-solidjs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hasan-mir/inertia-solidjs/issues"
+  },
+  "keywords": [
+    "inertia",
+    "inertiajs",
+    "solid",
+    "solidjs",
+    "solid-2",
+    "adapter",
+    "laravel",
+    "ssr"
+  ],
+  "files": [
+    "dist",
+    "types",
+    "resources"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./types/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./echo": {
+      "types": "./types/echo.d.ts",
+      "import": "./dist/echo.js"
+    },
+    "./vite": {
+      "types": "./types/vite.d.ts",
+      "import": "./dist/vite.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "server": [
+        "types/server.d.ts"
+      ],
+      "echo": [
+        "types/echo.d.ts"
+      ],
+      "vite": [
+        "types/vite.d.ts"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "pnpm clean && ./build.js && tsc",
+    "build:with-deps": "./build.js --with-deps",
+    "clean": "rm -rf types && rm -rf dist",
+    "dev": "pnpx concurrently -c \"#ffcf00,#3178c6\" \"pnpm dev:build\" \"pnpm dev:types\" --names build,types",
+    "dev:build": "./build.js --watch",
+    "dev:types": "tsc --watch --preserveWatchOutput",
+    "dev:test-app": "pnpx concurrently -c \"#c4b5fd,#ffa800\" \"cd e2e/app && PACKAGE=solid pnpm serve:watch\" \"cd test-app && pnpm run dev\" --names=server,vite",
+    "es2022-check": "pnpm build:with-deps && es-check es2022 \"dist/index.js\" \"dist/echo.js\" --checkFeatures --module --noCache --verbose",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check src tests test-app playground",
+    "lint": "oxlint src tests playground/resources/js && pnpm --filter inertia-solidjs-test-app lint",
+    "playground": "cd playground && ./init.sh && composer run dev",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "test:unit": "vitest run --project client",
+    "test:unit:ssr": "vitest run --project ssr",
+    "test:watch": "vitest",
+    "test:e2e": "PACKAGE=solid node playwright.js",
+    "test:e2e:ssr": "PACKAGE=solid SSR=true node playwright.js",
+    "type-check": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "type-check:all": "pnpm type-check && pnpm --filter inertia-solidjs-test-app type-check && pnpm --filter inertia-solidjs-playground exec tsc --noEmit"
+  },
+  "dependencies": {
+    "@inertiajs/core": "^3.12.0",
+    "es-toolkit": "^1.33.0",
+    "laravel-precognition": "^2.1.1"
+  },
+  "peerDependencies": {
+    "@inertiajs/vite": "^3.12.0",
+    "@solidjs/web": "^2.0.0",
+    "laravel-echo": "^2.0.0",
+    "solid-js": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@inertiajs/vite": {
+      "optional": true
+    },
+    "laravel-echo": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@inertiajs/vite": "^3.12.0",
+    "@playwright/test": "1.58.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.5",
+    "axios": "^1.20.0",
+    "es-check": "^9.6.1",
+    "esbuild": "^0.28.1",
+    "esbuild-node-externals": "^1.23.1",
+    "jsdom": "^26.1.0",
+    "laravel-echo": "^2.4.0",
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.66.0",
+    "solid-js": "^2.0.5",
+    "typescript": "^6.0.3",
+    "vitest": "^4.0.18"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "^4.59.0"
+  },
+  "engines": {
+    "pnpm": ">=11.1.1"
+  }
+}

@@ -1,0 +1,10 @@
+.DS_Store
+.idea
+dist
+types
+node_modules
+/test-app/dist
+/test-app/test-results
+/playground/test-results
+/playwright-report
+/test-results
