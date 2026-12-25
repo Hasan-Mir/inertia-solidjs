@@ -12,7 +12,7 @@ concurrency:
 jobs:
   quality:
     name: Build, Lint, Types & Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -32,7 +32,7 @@ jobs:
 
   e2e-chromium:
     name: Playwright E2E (Chromium CSR + SSR)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
