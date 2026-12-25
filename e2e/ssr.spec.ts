@@ -134,12 +134,33 @@ test.describe('SSR useProp', () => {
 
     consoleMessages.listen(page)
 
-    await page.goto('/ssr/use-prop')
+    // Hold the deferred partial request so `loading: true` is observed deterministically
+    // even when a slower browser `load` event fires after the server's 500ms delay.
+    let releaseDeferred!: () => void
+    const deferredGate = new Promise<void>((resolve) => {
+      releaseDeferred = resolve
+    })
 
-    await expect(page.locator('#orders')).toHaveText('orders: none, loading: true')
-    await expect(page.locator('#orders')).toHaveText('orders: orders-loaded, loading: false')
+    await page.route('**/ssr/use-prop', async (route) => {
+      if (route.request().headers()['x-inertia-partial-component']) {
+        await deferredGate
+      }
+      await route.continue()
+    })
 
-    expect(consoleMessages.messages.filter((message) => message.includes('Hydration'))).toHaveLength(0)
+    try {
+      await page.goto('/ssr/use-prop')
+
+      await expect(page.locator('#orders')).toHaveText('orders: none, loading: true')
+
+      releaseDeferred()
+
+      await expect(page.locator('#orders')).toHaveText('orders: orders-loaded, loading: false')
+
+      expect(consoleMessages.messages.filter((message) => message.includes('Hydration'))).toHaveLength(0)
+    } finally {
+      releaseDeferred()
+    }
   })
 })
 
