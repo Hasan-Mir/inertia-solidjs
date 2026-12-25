@@ -24,8 +24,6 @@ A community [SolidJS 2.0](https://www.solidjs.com/) adapter for [Inertia.js v3](
 - 🤖 [AI Guidelines (Laravel Boost)](#ai-guidelines-laravel-boost)
 - 🧪 [Development, Testing & Playground](#development-testing--playground)
 
----
-
 ## Installation
 
 Install `inertia-solidjs` alongside SolidJS 2.0 and the Inertia Vite plugin:
@@ -74,7 +72,7 @@ export default defineConfig({
 
 Registering `inertiaSolid` enables:
 
-- **Zero-config page resolution** (`pages: './Pages'` shorthand or automatic `./Pages/**/*.{tsx,jsx}` discovery)
+- **Automatic page resolution** (`pages: './Pages'` shorthand or automatic `./Pages/**/*.{tsx,jsx}` discovery)
 - **Automatic SSR dev server & production SSR bundling** using `inertia-solidjs/server` and `renderToString` from `@solidjs/web`
 
 > [!TIP]
@@ -165,8 +163,6 @@ createInertiaApp({
 })
 ```
 
----
-
 ## SolidJS 2.0 Reactivity Rules
 
 > [!WARNING]
@@ -177,13 +173,11 @@ Keep these Solid 2.0 idioms in mind when building Inertia pages:
 1. **Never destructure reactive objects.** Do not destructure component `props`, `usePage()`, `useForm()`, `useHttp()`, `usePoll()`, `useProp()`, or `<Form>` / `<Deferred>` / `<WhenVisible>` / `<InfiniteScroll>` slot props. Read properties directly (`props.user.name`, `page.props.auth.user`, `form.data.email`, `form.processing`) inside JSX, `createMemo()`, or a split `createEffect(compute, apply)`.
 2. **Stores preserve object identity across nested updates.** `page.props`, `page.props.errors`, `page.flash`, `form.data`, `form.errors`, `http.data`, and `http.errors` are Solid stores. In `createEffect`, track specific keys (`() => form.errors.email`) or a shallow copy (`() => ({ ...form.errors })`) rather than `() => form.errors`.
 3. **Use Solid 2.0 APIs.** Import `render`, `hydrate`, `renderToString` from `@solidjs/web`; use split `createEffect(compute, apply)`, `onSettled`, `class={[...]}`, `<For keyed={false}>`, and `<Loading>` instead of removed Solid 1.x APIs (`solid-js/web`, `solid-js/store`, single-arg `createEffect`, `onMount`, `classList`, `<Index>`, `<Suspense>`).
-4. **Keying `<For>` on page-prop arrays without `id`.** Page props reconcile by `'id'` by default. For arrays whose items do not have an `id` field, pass `keyed={(item) => item.slug}` or `keyed={false}` to preserve DOM identity across reloads.
+4. **Pass `keyed` to `<For>` on page-prop arrays without `id`.** Page props reconcile by `'id'` by default. For arrays whose items do not have an `id` field, pass `keyed={(item) => item.slug}` or `keyed={false}` to preserve DOM identity across reloads.
 5. **Use Inertia's `<Head>`, not `@solidjs/meta` or `useHead()`.** Inertia SSR and client-side head reconciliation only track `inertia-solidjs`'s `<Head>` component.
 6. **Use Inertia's pending & optimistic APIs.** Solid's `isPending()`, `action()`, and `createOptimistic()` do not track Inertia visits; use `form.processing`, router events, and `router.optimistic()` / `form.optimistic()` / `<Form optimistic={...}>`.
 7. **Prefer JSX fallbacks and explicit slot parameters.** Solid compiles JSX props as lazy getters, so prefer `fallback={<Loading />}` over `fallback={() => <Loading />}` on `<Deferred>`, `<WhenVisible>`, and `<WhenMounted>`. For render-prop slots (`<Form>`, `<Deferred>`, `<WhenVisible>`, `<InfiniteScroll>`), prefer an explicit parameter (`(slot) => ...`) over rest or default parameters so your callbacks stay aligned with Solid 2.0's arity contract (`fn.length > 0`).
-8. **Arrow-function persistent layouts using `merge`/`omit`.** A bare 1-arg arrow-function layout (`Page.layout = MyLayout`) receives a dual callable/props proxy. If the layout passes `props` into Solid 2.0's `merge(..., props)` or `omit(props, ...)`, wrap it in an array (`Page.layout = [MyLayout]`) or declare it with `function` so it receives a plain-object props proxy.
-
----
+8. **Wrap arrow-function persistent layouts that use `merge`/`omit`.** A bare 1-arg arrow-function layout (`Page.layout = MyLayout`) receives a dual callable/props proxy. If the layout passes `props` into Solid 2.0's `merge(..., props)` or `omit(props, ...)`, wrap it in an array (`Page.layout = [MyLayout]`) or declare it with `function` so it receives a plain-object props proxy.
 
 ## Pages & Layouts
 
@@ -247,8 +241,6 @@ export default function Users() {
 }
 ```
 
----
-
 ## Title & Meta (`<Head>`)
 
 Use `<Head>` to manage `<title>` and `<head>` elements across CSR and SSR:
@@ -267,8 +259,6 @@ import { Head } from 'inertia-solidjs'
 </Head>
 ```
 
----
-
 ## Navigation (`<Link>` & `router`)
 
 ```tsx
@@ -285,8 +275,6 @@ import { Link, router } from 'inertia-solidjs'
 router.visit('/users')
 router.reload({ only: ['users'] })
 ```
-
----
 
 ## Forms (`<Form>` & `useForm`)
 
@@ -381,8 +369,6 @@ form.setData((draft) => {
 > [!TIP]
 > Always use a block body `{ ... }` when mutating `draft` in place. Returning a value from the callback replaces the form data object instead.
 
----
-
 ## HTTP Requests (`useHttp`)
 
 Make standalone JSON/API requests outside Inertia page visits with the same reactive form ergonomics:
@@ -413,8 +399,6 @@ export default function Search() {
 ```
 
 Chain `.withAllErrors()` to receive arrays of all validation messages per field.
-
----
 
 ## Data & Props
 
@@ -558,8 +542,6 @@ router
 
 Also supported via `form.optimistic(...)`, `http.optimistic(...)`, and `<Form optimistic={...}>`.
 
----
-
 ## Live Props & Laravel Echo
 
 Import `configureEcho` and `echo` from `inertia-solidjs/echo`:
@@ -582,8 +564,6 @@ createInertiaApp({
 ```
 
 You can also pass a lazy resolver `configureEcho(() => echoInstance)` or `echo({ resolve: () => window.Echo })`.
-
----
 
 ## Server-Side Rendering (SSR)
 
@@ -647,13 +627,9 @@ export default function Dashboard() {
 > [!NOTE]
 > Inertia SSR uses synchronous `renderToString`. Rely on Inertia's `resolve` callback for code splitting rather than Solid `lazy()`, wrap async `createMemo` reads in `<Loading>`, and guard browser-only components with `<WhenMounted>`.
 
----
-
 ## AI Guidelines (Laravel Boost)
 
 This package ships [Laravel Boost](https://laravel.com/docs/boost) guidelines and the `inertia-solid-development` skill under `resources/boost/`. Running `php artisan boost:install` or `php artisan boost:update --discover` in a Laravel project with `inertia-solidjs` installed discovers them automatically.
-
----
 
 ## Development, Testing & Playground
 
