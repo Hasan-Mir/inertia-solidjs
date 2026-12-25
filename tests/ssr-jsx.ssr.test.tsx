@@ -1,10 +1,15 @@
 import type { Page } from '@inertiajs/core'
 import { type JSX, renderToString } from '@solidjs/web'
-import { Show, createContext, merge } from 'solid-js'
+import { For, Match, Show, Switch, createContext, merge } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
+import Deferred from '../src/Deferred'
+import Form from '../src/Form'
 import Head from '../src/Head'
+import InfiniteScroll from '../src/InfiniteScroll'
 import useForm from '../src/useForm'
+import WhenMounted from '../src/WhenMounted'
+import WhenVisible from '../src/WhenVisible'
 
 function makePage(overrides: Partial<Page> = {}): Page {
   return {
@@ -311,5 +316,166 @@ describe('Solid 2.0 JSX-compiled SSR layouts (_P$ props hoisting)', () => {
     expect(diagnostics.filter((m) => m.includes('SERVER_WRITE'))).toEqual([])
     warnSpy.mockRestore()
     errorSpy.mockRestore()
+  })
+})
+
+describe('Solid 2.0 control-flow accessors inside Inertia wrapper components on SSR', () => {
+  it('renders <Form> with direct <Show> and <For> children cleanly on SSR', () => {
+    const FormShowPage: any = () => (
+      <Form action="/submit">
+        <Show when={true}>
+          <span data-testid="form-show">Visible field</span>
+        </Show>
+      </Form>
+    )
+
+    const FormForPage: any = () => (
+      <Form action="/submit">
+        <For each={['alpha', 'beta']}>{(item) => <span data-item={item}>{item}</span>}</For>
+      </Form>
+    )
+
+    const showHtml = renderToString(() => (
+      <App initialPage={makePage()} initialComponent={FormShowPage} resolveComponent={() => FormShowPage} />
+    ))
+    const forHtml = renderToString(() => (
+      <App initialPage={makePage()} initialComponent={FormForPage} resolveComponent={() => FormForPage} />
+    ))
+
+    expect(showHtml).toContain('data-testid="form-show"')
+    expect(showHtml).toContain('Visible field')
+    expect(forHtml).toContain('data-item="alpha"')
+    expect(forHtml).toContain('data-item="beta"')
+  })
+
+  it('renders <Deferred> with <Show> fallback and <Switch>/<Match> children cleanly on SSR', () => {
+    const DeferredPage: any = () => (
+      <Deferred
+        data="users"
+        fallback={
+          <Show when={true}>
+            <span data-testid="def-show-fb">Loading users...</span>
+          </Show>
+        }
+      >
+        <Switch>
+          <Match when={true}>
+            <span data-testid="def-switch-ok">Users loaded</span>
+          </Match>
+        </Switch>
+      </Deferred>
+    )
+
+    const pendingHtml = renderToString(() => (
+      <App initialPage={makePage()} initialComponent={DeferredPage} resolveComponent={() => DeferredPage} />
+    ))
+    const loadedHtml = renderToString(() => (
+      <App
+        initialPage={makePage({ props: { errors: {}, users: ['Ada'] } })}
+        initialComponent={DeferredPage}
+        resolveComponent={() => DeferredPage}
+      />
+    ))
+
+    expect(pendingHtml).toContain('data-testid="def-show-fb"')
+    expect(pendingHtml).not.toContain('data-testid="def-switch-ok"')
+    expect(loadedHtml).toContain('data-testid="def-switch-ok"')
+    expect(loadedHtml).not.toContain('data-testid="def-show-fb"')
+  })
+
+  it('renders <WhenVisible> with <Show> fallback and <For> children cleanly on SSR', () => {
+    const WhenVisiblePage: any = () => (
+      <WhenVisible
+        data="stats"
+        fallback={
+          <Show when={true}>
+            <span data-testid="wv-show-fb">Waiting for stats</span>
+          </Show>
+        }
+      >
+        <For each={[1, 2]}>{(n) => <span data-stat={n}>Stat {n}</span>}</For>
+      </WhenVisible>
+    )
+
+    const pendingHtml = renderToString(() => (
+      <App initialPage={makePage()} initialComponent={WhenVisiblePage} resolveComponent={() => WhenVisiblePage} />
+    ))
+    const loadedHtml = renderToString(() => (
+      <App
+        initialPage={makePage({ props: { errors: {}, stats: { count: 2 } } })}
+        initialComponent={WhenVisiblePage}
+        resolveComponent={() => WhenVisiblePage}
+      />
+    ))
+
+    expect(pendingHtml).toContain('data-testid="wv-show-fb"')
+    expect(pendingHtml).not.toContain('data-stat=')
+    expect(loadedHtml).toContain('data-stat="1"')
+    expect(loadedHtml).toContain('data-stat="2"')
+    expect(loadedHtml).not.toContain('data-testid="wv-show-fb"')
+  })
+
+  it('renders <WhenMounted> with <Show> fallback and skips <For> client children on SSR', () => {
+    const WhenMountedPage: any = () => (
+      <>
+        <WhenMounted
+          fallback={
+            <Show when={true}>
+              <span data-testid="wm-show-fb">SSR placeholder</span>
+            </Show>
+          }
+        >
+          <For each={['client-only']}>{(item) => <span data-testid="wm-client">{item}</span>}</For>
+        </WhenMounted>
+        <div data-testid="wm-sibling">After</div>
+      </>
+    )
+
+    const html = renderToString(() => (
+      <App initialPage={makePage()} initialComponent={WhenMountedPage} resolveComponent={() => WhenMountedPage} />
+    ))
+
+    expect(html).toContain('data-testid="wm-show-fb"')
+    expect(html).toContain('SSR placeholder')
+    expect(html).toContain('data-testid="wm-sibling"')
+    expect(html).not.toContain('data-testid="wm-client"')
+  })
+
+  it('renders <InfiniteScroll> with direct <For> children and <Show> loading slot cleanly on SSR', () => {
+    const InfiniteScrollPage: any = (props: { users: { data: Array<{ id: number; name: string }> } }) => (
+      <InfiniteScroll
+        data="users"
+        loading={
+          <Show when={true}>
+            <span data-testid="is-loading">Loading more...</span>
+          </Show>
+        }
+      >
+        <For each={props.users.data}>{(user) => <div data-user-id={user.id}>{user.name}</div>}</For>
+      </InfiniteScroll>
+    )
+
+    const html = renderToString(() => (
+      <App
+        initialPage={makePage({
+          props: {
+            errors: {},
+            users: {
+              data: [
+                { id: 1, name: 'Ada' },
+                { id: 2, name: 'Grace' },
+              ],
+            },
+          },
+        })}
+        initialComponent={InfiniteScrollPage}
+        resolveComponent={() => InfiniteScrollPage}
+      />
+    ))
+
+    expect(html).toContain('data-user-id="1"')
+    expect(html).toContain('Ada')
+    expect(html).toContain('data-user-id="2"')
+    expect(html).toContain('Grace')
   })
 })

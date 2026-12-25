@@ -171,6 +171,7 @@ Keep these Solid 2.0 idioms in mind when building Inertia pages:
 4. **Keying `<For>` on page-prop arrays without `id`.** Page props reconcile by `'id'` by default. For arrays whose items do not have an `id` field, pass `keyed={(item) => item.slug}` or `keyed={false}` to preserve DOM identity across reloads.
 5. **Use Inertia's `<Head>`, not `@solidjs/meta` or `useHead()`.** Inertia SSR and client-side head reconciliation only track `inertia-solidjs`'s `<Head>` component.
 6. **Use Inertia's pending & optimistic APIs.** Solid's `isPending()`, `action()`, and `createOptimistic()` do not track Inertia visits; use `form.processing`, router events, and `router.optimistic()` / `form.optimistic()` / `<Form optimistic={...}>`.
+7. **Prefer JSX fallbacks and explicit slot parameters.** Solid compiles JSX props as lazy getters, so prefer `fallback={<Loading />}` over `fallback={() => <Loading />}` on `<Deferred>`, `<WhenVisible>`, and `<WhenMounted>`. For render-prop slots (`<Form>`, `<Deferred>`, `<WhenVisible>`, `<InfiniteScroll>`), prefer an explicit parameter (`(slot) => ...`) over rest or default parameters so your callbacks stay aligned with Solid 2.0's arity contract (`fn.length > 0`).
 
 ---
 
